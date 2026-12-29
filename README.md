@@ -1,44 +1,66 @@
-# Automated AML Transaction Monitoring & Sanctions Screening Model
+# AML Transaction Monitoring and Sanctions Screening in Excel
 
-This is an automated Anti-Money Laundering (AML) system created using **Microsoft Excel** and **Power Query**. It automatically collects daily transaction data, checks names against international sanctions lists, flags suspicious or high-value transfers, and creates clean reports for compliance teams.
+This is a practice project. I made it in Excel and Power Query to understand how an AML analyst checks transactions. All customers and amounts are sample data, they are not real.
 
----
+## Why I made it
 
-## Business Problem & Objectives
+A compliance team gets new transaction files every day. It takes a lot of time to check them by hand, and it is easy to miss something. That's why I wanted one Excel file which collects the daily files and shows which transactions a person should check first.
 
-Checking transactions manually creates big challenges for financial teams:
-- **High Volume:** It is hard to handle hundreds of daily CSV files manually.
-- **Data Mistakes:** Formatting errors, blank spaces, or incorrect data types can lead to missed risks or false alarms.
-- **Audit Tracking:** Compliance teams need a clean, step-by-step process that regulators can easily audit.
+## How it works
 
-This project solves these problems by creating an automated pipeline that turns raw daily files into clear, actionable safety alerts.
+1. Power Query takes all CSV files from the `Transactions` folder and puts them in one table.
+2. It cleans the names, countries and dates.
+3. It compares every customer with the sanctions list, firstly by customer ID and secondly by name.
+4. It checks the amounts.
+5. Every transaction gets one status.
 
----
+| Status | When |
+|---|---|
+| SANCTIONS REVIEW | The customer ID is in the sanctions list |
+| POTENTIAL MATCH - MANUAL REVIEW | The ID is different, but the name is in the sanctions list |
+| TRANSACTION REVIEW | The amount is above 10,000 and the customer is high risk, or the customer made small transactions which are above 10,000 together in 7 days |
+| NORMAL | Nothing was found |
 
-## Key Technical Features
+The order is important. A customer from the sanctions list is always shown as SANCTIONS REVIEW, even if the amount is small.
 
-- **Automatic File Ingestion:** Power Query automatically reads and combines all new daily CSV files from the `Transactions/` folder.
-- **Data Matching (Left Joins):** The system connects daily transactions with the global sanctions database (`Sanctions.csv`) to spot flagged individuals immediately.
-- **Smart Conditional Rules:** The model assigns a clear `Final AML Status` to every transaction:
-  - `SANCTIONS REVIEW`: Matched with a sanctions list (Highest Risk).
-  - `TRANSACTION REVIEW`: Exceeds safe money thresholds or high-risk rules.
-  - `NORMAL`: Clean transaction with no issues.
-- **Clean Data Handling (`null` values):** Text columns use proper data types. Instead of leaving random zeros (`0`), clean rows show empty (`null`) cells so pivot tables and formulas remain accurate.
-- **Visual Alerting:** Conditional formatting automatically highlights high-risk rows in red and yellow for quick analyst review.
+## Why I check the name too
 
----
+The first version compared only the customer ID. This was a mistake, because a real sanctions list does not know the IDs of my customers. In the sample data David Miller and Robert Taylor are in the list with another ID, so the first version showed them as NORMAL.
 
-## Repository Structure
+The same name does not always mean the same person. That's why the file does not say that it is a match. It only asks a person to check the date of birth, country and documents.
 
-```text
-.
-├── Output/
-│   └── AML_Review_Report.xlsx      # Final compliance alert output dashboard
-├── Reference_Data/
-│   └── Sanctions.csv               # Global sanctions & watchlist database
-├── Transactions/
-│   ├── 2026-08-01.csv              # Daily transaction feeds
-│   ├── 2026-08-02.csv
-│   ├── 2026-08-03.csv
-│   └── 2026-08-04.csv
-└── DAY 27_Final Project.xlsx       # Main Excel Workbook with Power Query ETL
+## Result with the sample data
+
+There are 21 transactions and 11 of them need a check: 6 for sanctions, 2 for the name and 3 for the amount. One of the last three is Alex Brown. He took out 7,500 on 1 August and 6,800 on 5 August. Each amount is below 10,000, but together it is 14,300.
+
+![Dashboard](images/dashboard.png)
+
+![Review report](images/review_report.png)
+
+## Files
+
+- `AML_Monitoring_Model.xlsx` - main file with Power Query, dashboard and review report
+- `Transactions/` - daily transaction files
+- `Reference_Data/Sanctions.csv` - sample sanctions list
+- `Output/AML_Review_Report.xlsx` - only the transactions which need a check
+
+## How to use it
+
+1. Download the whole folder.
+2. Open `AML_Monitoring_Model.xlsx`, go to Data > Queries & Connections and open `ProjectFolder`. Write the path of the folder on your computer.
+3. Press Data > Refresh All and save the file.
+4. For a new day, put the new CSV file in the `Transactions` folder and press Refresh All again.
+
+`AML_Review_Report.xlsx` has its own path in the `Source` step of the query, so it should be changed there too. The files need Excel 365, because I used the FILTER and VSTACK functions.
+
+## Limitations
+
+- The name must be written in the same way. For example, Ahmed Khan and Akhmed Khan will not match.
+- The limit of 10,000 is my example. It is not taken from a law.
+- Customers with medium risk are not flagged when the amount is above 10,000.
+- The files do not have a currency column.
+- The sanctions list has only four sample names. It is not the EU or UN list.
+
+This is a learning project and it should not be used for real compliance decisions.
+
+Zafarbek Ergashov

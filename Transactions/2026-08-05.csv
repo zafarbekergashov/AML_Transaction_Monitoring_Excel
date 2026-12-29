@@ -1,0 +1,4 @@
+Transaction ID,Customer ID,Customer Name,Country,Amount,Channel,Transaction Type,Risk Level,Date
+TX019,C005,Alex Brown,Poland,6800,ATM,Cash Withdrawal,LOW,05-08-26
+TX020,C014,Anna Kowalska,Poland,1500,Branch,Transfer,LOW,05-08-26
+TX021,C001,John Smith,Poland,2200,Online,Transfer,LOW,05-08-26
